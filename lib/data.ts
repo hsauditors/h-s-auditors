@@ -43,7 +43,9 @@ export async function getNavigationItems(): Promise<NavigationItem[]> {
       .order('display_order', { ascending: true });
 
     if (error || !data) return [];
-    return data as NavigationItem[];
+    return (data as NavigationItem[])
+      .filter((item) => item.href !== '/industries' && item.label?.toLowerCase() !== 'industries')
+      .map((item) => (item.label === 'Our Team' ? { ...item, label: 'Team' } : item));
   } catch {
     return [];
   }

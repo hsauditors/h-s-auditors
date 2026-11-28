@@ -17,7 +17,9 @@ interface NavbarProps {
 export function Navbar({ navItems = [], settings }: NavbarProps) {
   const pathname = usePathname();
 
-  const regularLinks = (navItems || []).filter((i) => !i.is_cta && i.is_active !== false);
+  const regularLinks = (navItems || [])
+    .filter((i) => !i.is_cta && i.is_active !== false && i.href !== '/industries' && i.label?.toLowerCase() !== 'industries')
+    .map((i) => (i.label === 'Our Team' ? { ...i, label: 'Team' } : i));
   const ctaItem = (navItems || []).find((i) => i.is_cta && i.is_active !== false);
 
   return (

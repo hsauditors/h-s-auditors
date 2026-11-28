@@ -42,7 +42,9 @@ export function MobileMenu({ navItems = [], settings }: MobileMenuProps) {
     };
   }, [isOpen]);
 
-  const regularLinks = (navItems || []).filter((i) => !i.is_cta && i.is_active !== false);
+  const regularLinks = (navItems || [])
+    .filter((i) => !i.is_cta && i.is_active !== false && i.href !== '/industries' && i.label?.toLowerCase() !== 'industries')
+    .map((i) => (i.label === 'Our Team' ? { ...i, label: 'Team' } : i));
   const ctaItem = (navItems || []).find((i) => i.is_cta && i.is_active !== false);
 
   const normalizePath = (p: string) => (p || '/').replace(/\/+$/, '') || '/';

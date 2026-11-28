@@ -1,8 +1,14 @@
 import { NextResponse } from 'next/server';
 import { revalidatePath } from 'next/cache';
+import { randomUUID } from 'crypto';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { createClient } from '@/lib/supabase/server';
 import { requireAdmin } from '@/lib/supabase/require-admin';
+
+function isUUID(val: any): boolean {
+  if (typeof val !== 'string') return false;
+  return /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(val);
+}
 
 async function getSupabaseClient(userClient?: any) {
   try {
@@ -282,11 +288,6 @@ export async function POST(request: Request) {
       return NextResponse.json({ success: true, item: settingsPayload });
     }
 
-    // Generate solid ID if missing
-    if (!data.id) {
-      data.id = matchValue || data.slug || `${table}_${Date.now()}_${Math.random().toString(36).substring(2, 6)}`;
-    }
-
     // Tables without is_active column in DB schema
     const tablesWithoutIsActive = ['about_content', 'site_settings', 'enquiries', 'media', 'admin_profiles'];
 
@@ -302,31 +303,49 @@ export async function POST(request: Request) {
     }
     delete payload._deleted;
 
-    // Supabase update or insert
-    const key = matchValue || data[matchKey] || data.id;
+    // Lookup key for matching an existing record
+    const key = matchValue ?? data[matchKey] ?? (matchKey === 'id' ? data.id : undefined);
 
-    if (key) {
-      const { data: existing } = await supabase
-        .from(table)
-        .select(matchKey)
-        .eq(matchKey, key)
-        .maybeSingle();
+    let existing: any = null;
 
-      if (existing) {
-        const { error: updateErr } = await supabase
+    // Only query by key if key is provided.
+    // If matchKey is 'id' and key is not a valid UUID, no existing row can match (since Postgres IDs are UUIDs).
+    if (key !== undefined && key !== null && key !== '') {
+      if (matchKey !== 'id' || isUUID(key)) {
+        const { data: found } = await supabase
           .from(table)
-          .update(payload)
-          .eq(matchKey, key);
+          .select('id')
+          .eq(matchKey, key)
+          .maybeSingle();
 
-        if (updateErr) throw new Error(updateErr.message);
-      } else {
-        const { error: insertErr } = await supabase
-          .from(table)
-          .insert([payload]);
-
-        if (insertErr) throw new Error(insertErr.message);
+        if (found) {
+          existing = found;
+        }
       }
+    }
+
+    if (existing) {
+      // Primary key `id` must never be modified during an UPDATE
+      delete payload.id;
+
+      const { error: updateErr } = await supabase
+        .from(table)
+        .update(payload)
+        .eq(matchKey, key);
+
+      if (updateErr) throw new Error(updateErr.message);
+
+      payload.id = existing.id;
     } else {
+      // For INSERT, ensure `id` is a valid UUID (or generate a fresh one)
+      if (!isUUID(payload.id)) {
+        if (matchKey === 'id' && isUUID(matchValue)) {
+          payload.id = matchValue;
+        } else {
+          payload.id = randomUUID();
+        }
+      }
+
       const { error: insertErr } = await supabase
         .from(table)
         .insert([payload]);
@@ -337,7 +356,6 @@ export async function POST(request: Request) {
     // Trigger instant ISR cache revalidation
     try {
       revalidatePath('/', 'layout');
-      revalidatePath('/industries');
       revalidatePath('/services');
       revalidatePath('/about');
       revalidatePath('/careers');
@@ -357,11 +375,24 @@ export async function DELETE(request: Request) {
     if (auth.response) return auth.response;
 
     const { searchParams } = new URL(request.url);
-    const table = searchParams.get('table');
-    const id = searchParams.get('id');
+    let table = searchParams.get('table');
+    let id = searchParams.get('id');
+
+    if (!table || !id) {
+      try {
+        const body = await request.json();
+        table = table || body.table;
+        id = id || body.id;
+      } catch {}
+    }
 
     if (!table || !id) {
       return NextResponse.json({ error: 'Missing table or id parameter' }, { status: 400 });
+    }
+
+    // If id is not a valid UUID, no row in Postgres exists with it
+    if (!isUUID(id)) {
+      return NextResponse.json({ success: true, id });
     }
 
     const supabase = await getSupabaseClient(auth.supabase);
@@ -377,7 +408,6 @@ export async function DELETE(request: Request) {
 
     try {
       revalidatePath('/', 'layout');
-      revalidatePath('/industries');
       revalidatePath('/services');
       revalidatePath('/about');
       revalidatePath('/careers');
