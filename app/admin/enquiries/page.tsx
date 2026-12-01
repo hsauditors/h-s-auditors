@@ -15,6 +15,7 @@ import { createClient } from '@/lib/supabase/client';
 import { Enquiry } from '@/types';
 import { formatDate } from '@/lib/utils';
 import { AdminToast } from '@/components/admin/AdminToast';
+import { DeleteConfirmModal } from '@/components/admin/DeleteConfirmModal';
 
 export default function AdminEnquiriesPage() {
   const [enquiries, setEnquiries] = useState<Enquiry[]>([]);
@@ -22,6 +23,8 @@ export default function AdminEnquiriesPage() {
   const [filter, setFilter] = useState<'all' | 'new' | 'contacted' | 'closed'>('all');
   const [search, setSearch] = useState('');
   const [message, setMessage] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
+  const [deleteId, setDeleteId] = useState<string | null>(null);
+  const [deleting, setDeleting] = useState(false);
 
   useEffect(() => {
     fetchEnquiries();
@@ -76,11 +79,15 @@ export default function AdminEnquiriesPage() {
     }
   };
 
-  const deleteEnquiry = async (id: string) => {
-    if (!confirm('Are you sure you want to delete this enquiry?')) return;
+  const deleteEnquiry = (id: string) => {
+    setDeleteId(id);
+  };
 
+  const executeDeleteEnquiry = async () => {
+    if (!deleteId) return;
+    setDeleting(true);
     try {
-      const res = await fetch(`/api/admin/enquiries?id=${encodeURIComponent(id)}`, {
+      const res = await fetch(`/api/admin/enquiries?id=${encodeURIComponent(deleteId)}`, {
         method: 'DELETE',
       });
 
@@ -89,9 +96,12 @@ export default function AdminEnquiriesPage() {
       }
 
       setMessage({ type: 'success', text: 'Enquiry deleted' });
-      setEnquiries((prev) => prev.filter((e) => e.id !== id));
+      setEnquiries((prev) => prev.filter((e) => e.id !== deleteId));
     } catch (err: any) {
       setMessage({ type: 'error', text: err.message || 'Failed to delete enquiry' });
+    } finally {
+      setDeleting(false);
+      setDeleteId(null);
     }
   };
 
@@ -150,6 +160,14 @@ export default function AdminEnquiriesPage() {
       </div>
 
       <AdminToast message={message} onClose={() => setMessage(null)} />
+      <DeleteConfirmModal
+        isOpen={Boolean(deleteId)}
+        title="Delete Enquiry"
+        message="Are you sure you want to delete this enquiry?"
+        loading={deleting}
+        onCancel={() => setDeleteId(null)}
+        onConfirm={executeDeleteEnquiry}
+      />
 
       {/* Enquiries List */}
       <div className="space-y-4">

@@ -23,6 +23,162 @@ export interface SubService {
   title: string;
   description: string;
   image_url?: string;
+  slug?: string;
+  badge_text?: string;
+  hero_headline?: string;
+  hero_subtitle?: string;
+  overview_content?: string;
+  highlight_cards?: HighlightCard[];
+  decision_guide?: DecisionItem[];
+  key_figures?: KeyFigure[];
+  due_dates?: DueDateItem[];
+  process_steps?: ProcessStepItem[];
+  faqs?: FAQItem[];
+  latest_updates?: LatestUpdateItem[];
+  key_terms?: KeyTermItem[];
+  seo_title?: string;
+  seo_description?: string;
+}
+
+export interface RichServiceContent {
+  badge_text?: string;
+  hero_headline?: string;
+  hero_subtitle?: string;
+  overview_content?: string;
+  highlight_cards?: HighlightCard[];
+  decision_guide?: DecisionItem[];
+  key_figures?: KeyFigure[];
+  due_dates?: DueDateItem[];
+  process_steps?: ProcessStepItem[];
+  faqs?: FAQItem[];
+  latest_updates?: LatestUpdateItem[];
+  key_terms?: KeyTermItem[];
+  seo_title?: string;
+  seo_description?: string;
+}
+
+export interface HighlightCard {
+  value: string;
+  label: string;
+  subtext?: string;
+}
+
+export interface DecisionItem {
+  situation: string;
+  recommendation: string;
+  link?: string;
+}
+
+export interface KeyFigure {
+  period: string;
+  governing_law: string;
+  terminology: string;
+}
+
+export interface DueDateItem {
+  date: string;
+  status_badge?: string;
+  title: string;
+  description: string;
+}
+
+export interface ProcessStepItem {
+  step?: number;
+  title: string;
+  description: string;
+}
+
+export interface FAQItem {
+  q: string;
+  a: string;
+}
+
+export interface LatestUpdateItem {
+  date: string;
+  title: string;
+  link?: string;
+}
+
+export interface KeyTermItem {
+  term: string;
+  definition: string;
+}
+
+export interface SubServiceEntity {
+  id: string;
+  service_id: string;
+  title: string;
+  slug: string;
+  short_description?: string;
+  overview_content?: string;
+  badge_text?: string;
+  hero_headline?: string;
+  hero_subtitle?: string;
+  image_url?: string;
+  highlight_cards?: HighlightCard[];
+  decision_guide?: DecisionItem[];
+  key_figures?: KeyFigure[];
+  due_dates?: DueDateItem[];
+  process_steps?: ProcessStepItem[];
+  faqs?: FAQItem[];
+  latest_updates?: LatestUpdateItem[];
+  key_terms?: KeyTermItem[];
+  display_order?: number;
+  is_active?: boolean;
+  seo_title?: string;
+  seo_description?: string;
+  created_at?: string;
+  updated_at?: string;
+}
+
+export interface UnifiedServiceDetailData {
+  id: string;
+  title: string;
+  slug: string;
+  parentService?: {
+    id: string;
+    title: string;
+    slug: string;
+  } | null;
+  badge_text?: string;
+  hero_headline?: string;
+  hero_subtitle?: string;
+  image_url?: string;
+  short_description?: string;
+  overview_content?: string;
+  highlight_cards?: HighlightCard[];
+  sub_services?: Array<{
+    id: string;
+    title: string;
+    slug: string;
+    description?: string;
+    image_url?: string;
+    href: string;
+  }>;
+  decision_guide?: DecisionItem[];
+  key_figures?: KeyFigure[];
+  due_dates?: DueDateItem[];
+  process_steps?: ProcessStepItem[];
+  faqs?: FAQItem[];
+  latest_updates?: LatestUpdateItem[];
+  key_terms?: KeyTermItem[];
+  siblingServices?: Array<{
+    id: string;
+    title: string;
+    slug: string;
+    href: string;
+    isActive?: boolean;
+  }>;
+  otherServices?: Array<{
+    id: string;
+    title: string;
+    slug: string;
+    description: string;
+    image_url?: string;
+    href: string;
+  }>;
+  seo_title?: string;
+  seo_description?: string;
 }
 
 export interface ServicesBannerData {

@@ -3,17 +3,20 @@
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { Menu, X, ArrowRight } from 'lucide-react';
+import { Menu, X, ArrowRight, ChevronDown } from 'lucide-react';
 import { NavigationItem, SiteSettings } from '@/types';
 import { openConsultationModal } from './ConsultationModal';
+import type { MenuServiceItem } from './Navbar';
 
 interface MobileMenuProps {
   navItems: NavigationItem[];
   settings: SiteSettings | null;
+  menuServices?: MenuServiceItem[];
 }
 
-export function MobileMenu({ navItems = [], settings }: MobileMenuProps) {
+export function MobileMenu({ navItems = [], settings, menuServices = [] }: MobileMenuProps) {
   const [isOpen, setIsOpen] = useState(false);
+  const [servicesExpanded, setServicesExpanded] = useState(false);
   const pathname = usePathname();
 
   // Close drawer on navigation
@@ -105,6 +108,72 @@ export function MobileMenu({ navItems = [], settings }: MobileMenuProps) {
                 itemPath === '/'
                   ? currentPath === '/'
                   : currentPath === itemPath || currentPath.startsWith(`${itemPath}/`);
+
+              const isServicesItem =
+                itemPath === '/services' || item.label?.toLowerCase() === 'services';
+
+              if (isServicesItem && menuServices.length > 0) {
+                return (
+                  <div key={item.id} className="flex flex-col">
+                    <div className="flex items-center justify-between">
+                      <Link
+                        href={item.href}
+                        onClick={() => setIsOpen(false)}
+                        aria-current={isActive ? 'page' : undefined}
+                        className={`flex-grow flex items-center px-3.5 py-2.5 text-base transition-all duration-150 ${
+                          isActive
+                            ? 'bg-[#2b2d54]/8 text-[#2b2d54] font-bold border-l-4 border-[#fcdd5e] pl-3 rounded-r-xl rounded-l-none'
+                            : 'text-slate-700 font-medium hover:text-[#2b2d54] hover:bg-stone-50 rounded-xl'
+                        }`}
+                      >
+                        <span>{item.label}</span>
+                      </Link>
+                      <button
+                        type="button"
+                        onClick={() => setServicesExpanded((prev) => !prev)}
+                        aria-label="Toggle services submenu"
+                        className="p-2.5 text-slate-500 hover:text-[#2b2d54] rounded-xl cursor-pointer"
+                      >
+                        <ChevronDown
+                          className={`w-4 h-4 transition-transform duration-200 ${
+                            servicesExpanded ? 'rotate-180 text-[#2b2d54]' : ''
+                          }`}
+                        />
+                      </button>
+                    </div>
+
+                    {servicesExpanded && (
+                      <div className="mt-1 mb-2 ml-4 pl-3 border-l-2 border-stone-200 space-y-3">
+                        {menuServices.map((srv) => (
+                          <div key={srv.id} className="space-y-1">
+                            <Link
+                              href={`/services/${srv.slug}`}
+                              onClick={() => setIsOpen(false)}
+                              className="block text-xs font-bold text-[#2b2d54] py-0.5"
+                            >
+                              {srv.title}
+                            </Link>
+                            {srv.sub_services && srv.sub_services.length > 0 && (
+                              <div className="pl-2.5 space-y-1">
+                                {srv.sub_services.map((sub) => (
+                                  <Link
+                                    key={sub.id}
+                                    href={`/services/${srv.slug}/${sub.slug}`}
+                                    onClick={() => setIsOpen(false)}
+                                    className="block text-xs text-slate-600 hover:text-[#2b2d54] py-0.5"
+                                  >
+                                    {sub.title}
+                                  </Link>
+                                ))}
+                              </div>
+                            )}
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                );
+              }
 
               return (
                 <Link

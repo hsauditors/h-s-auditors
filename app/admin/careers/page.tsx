@@ -23,6 +23,8 @@ import Link from 'next/link';
 import { createClient } from '@/lib/supabase/client';
 import { Career } from '@/types';
 import { AdminToast } from '@/components/admin/AdminToast';
+import { DeleteConfirmModal } from '@/components/admin/DeleteConfirmModal';
+import { useBodyScrollLock } from '@/lib/hooks/useBodyScrollLock';
 
 export default function AdminCareersPage() {
   const [careers, setCareers] = useState<Career[]>([]);
@@ -32,6 +34,10 @@ export default function AdminCareersPage() {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
+  const [deleteId, setDeleteId] = useState<string | null>(null);
+  const [deleting, setDeleting] = useState(false);
+
+  useBodyScrollLock(isModalOpen);
 
   // Department Dropdown state populated from Services
   const [serviceDepartments, setServiceDepartments] = useState<string[]>([
@@ -204,16 +210,20 @@ export default function AdminCareersPage() {
     }
   };
 
-  const handleDelete = async (id: string) => {
-    if (!confirm('Are you sure you want to permanently remove this career opening?')) return;
+  const handleDelete = (id: string) => {
+    setDeleteId(id);
+  };
 
+  const executeDelete = async () => {
+    if (!deleteId) return;
+    setDeleting(true);
     try {
       const res = await fetch('/api/admin/content/save', {
         method: 'DELETE',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           table: 'careers',
-          id,
+          id: deleteId,
         }),
       });
 
@@ -223,6 +233,9 @@ export default function AdminCareersPage() {
       fetchCareers();
     } catch (err: any) {
       setMessage({ type: 'error', text: err.message || 'Error deleting job' });
+    } finally {
+      setDeleting(false);
+      setDeleteId(null);
     }
   };
 
@@ -362,6 +375,14 @@ export default function AdminCareersPage() {
 
       {/* Notification banner */}
       <AdminToast message={message} onClose={() => setMessage(null)} />
+      <DeleteConfirmModal
+        isOpen={Boolean(deleteId)}
+        title="Delete Career Opening"
+        message="Are you sure you want to permanently remove this career opening?"
+        loading={deleting}
+        onCancel={() => setDeleteId(null)}
+        onConfirm={executeDelete}
+      />
 
       {/* Careers List */}
       <div className="bg-white rounded-2xl border border-brand-border shadow-sm overflow-hidden">

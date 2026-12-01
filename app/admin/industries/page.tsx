@@ -17,6 +17,8 @@ import { createClient } from '@/lib/supabase/client';
 import { Industry } from '@/types';
 import { DynamicIcon } from '@/components/ui/DynamicIcon';
 import { AdminToast } from '@/components/admin/AdminToast';
+import { DeleteConfirmModal } from '@/components/admin/DeleteConfirmModal';
+import { useBodyScrollLock } from '@/lib/hooks/useBodyScrollLock';
 
 export default function AdminIndustriesPage() {
   const [industries, setIndustries] = useState<Industry[]>([]);
@@ -25,6 +27,10 @@ export default function AdminIndustriesPage() {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
+  const [deleteId, setDeleteId] = useState<string | null>(null);
+  const [deleting, setDeleting] = useState(false);
+
+  useBodyScrollLock(isModalOpen);
 
   useEffect(() => {
     fetchIndustries();
@@ -75,16 +81,20 @@ export default function AdminIndustriesPage() {
     setIsModalOpen(true);
   };
 
-  const handleDelete = async (id: string) => {
-    if (!confirm('Are you sure you want to delete this industry?')) return;
+  const handleDelete = (id: string) => {
+    setDeleteId(id);
+  };
 
+  const executeDelete = async () => {
+    if (!deleteId) return;
+    setDeleting(true);
     try {
       const res = await fetch('/api/admin/content/save', {
         method: 'DELETE',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           table: 'industries',
-          id: id,
+          id: deleteId,
         }),
       });
 
@@ -93,6 +103,9 @@ export default function AdminIndustriesPage() {
       fetchIndustries();
     } catch (err: any) {
       setMessage({ type: 'error', text: err.message || 'Error deleting industry' });
+    } finally {
+      setDeleting(false);
+      setDeleteId(null);
     }
   };
 
@@ -194,6 +207,14 @@ export default function AdminIndustriesPage() {
       </div>
 
       <AdminToast message={message} onClose={() => setMessage(null)} />
+      <DeleteConfirmModal
+        isOpen={Boolean(deleteId)}
+        title="Delete Industry"
+        message="Are you sure you want to delete this industry?"
+        loading={deleting}
+        onCancel={() => setDeleteId(null)}
+        onConfirm={executeDelete}
+      />
 
       {/* Table */}
       <div className="bg-white rounded-2xl border border-brand-border shadow-sm overflow-hidden">

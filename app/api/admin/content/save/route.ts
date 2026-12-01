@@ -89,7 +89,7 @@ export async function GET(request: Request) {
     }
 
     // List tables (array of items)
-    if (['services', 'compliance_deadlines', 'why_choose_items', 'homepage_stats', 'industries', 'testimonials', 'team_members', 'careers', 'values', 'about_features'].includes(table)) {
+    if (['services', 'sub_services', 'compliance_deadlines', 'why_choose_items', 'homepage_stats', 'industries', 'testimonials', 'team_members', 'careers', 'values', 'about_features'].includes(table)) {
       const { data, error } = await supabase
         .from(table)
         .select('*')

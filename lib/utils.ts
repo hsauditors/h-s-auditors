@@ -17,3 +17,12 @@ export function formatDate(dateString: string): string {
     return dateString;
   }
 }
+
+export function slugifyTitle(title: string): string {
+  return (title || '')
+    .toLowerCase()
+    .trim()
+    .replace(/[^\w\s-]/g, '')
+    .replace(/[\s_-]+/g, '-')
+    .replace(/^-+|-+$/g, '');
+}
