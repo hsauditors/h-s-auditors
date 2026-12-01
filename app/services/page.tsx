@@ -24,7 +24,6 @@ import {
 import { Navbar } from '@/components/Navbar';
 import { Footer } from '@/components/Footer';
 import { DynamicIcon } from '@/components/ui/DynamicIcon';
-import { ServiceCategoryGrid } from '@/components/ServiceCategoryGrid';
 
 export const metadata: Metadata = {
   title: 'Our Services | Professional Audit, Tax & Business Advisory',
@@ -135,60 +134,67 @@ export default async function ServicesPage() {
       </section>
 
       {/* ========================================================================= */}
-      {/* 2. CATEGORY-WISE SERVICES SECTIONS */}
+      {/* 2. SERVICES GRID (4 CARDS PER ROW) */}
       {/* ========================================================================= */}
       <main className="flex-grow py-12 sm:py-16 lg:py-20">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12 sm:space-y-20">
-          {categories.map((category: any, catIdx: number) => {
-            const subServices = category.sub_services || [];
-
-            return (
-              <section
-                key={category.id || category.slug || catIdx}
-                id={category.slug}
-                className="scroll-mt-24"
-              >
-                {/* Category Header */}
-                <div className="flex items-start gap-3.5 sm:gap-4 mb-6 sm:mb-7">
-                  {/* Icon Badge or Image */}
-                  {category.image_url ? (
-                    <div className="w-11 h-11 rounded-xl overflow-hidden bg-white shadow-[0_2px_8px_rgba(43,45,84,0.08)] flex-shrink-0 mt-0.5 border border-slate-100">
-                      {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img
-                        src={category.image_url}
-                        alt={category.title}
-                        className="w-full h-full object-cover"
-                      />
-                    </div>
-                  ) : (
-                    <div className="w-11 h-11 rounded-xl bg-white shadow-[0_2px_8px_rgba(43,45,84,0.08)] flex items-center justify-center flex-shrink-0 mt-0.5">
-                      <CategoryBadgeIcon iconName={category.icon} />
-                    </div>
-                  )}
-
+          {categories.length > 0 ? (
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 sm:gap-6">
+              {categories.map((category: any, catIdx: number) => (
+                <Link
+                  key={category.id || category.slug || catIdx}
+                  href={`/services/${category.slug}`}
+                  className="group bg-white rounded-2xl shadow-[0_2px_12px_rgba(0,0,0,0.03)] hover:shadow-xl hover:border-[#fcdd5e] border border-transparent hover:-translate-y-1 transition-all duration-200 overflow-hidden flex flex-col justify-between"
+                >
                   <div>
-                    <h2 className="text-xl sm:text-2xl font-bold text-[#2b2d54] tracking-tight leading-snug">
-                      {category.title}
-                    </h2>
-                    {category.short_description && (
-                      <p className="text-xs sm:text-[13px] text-slate-600 max-w-3xl leading-relaxed mt-1 font-normal">
-                        {category.short_description}
-                      </p>
+                    {/* Top Image or Icon Header */}
+                    {category.image_url ? (
+                      <div className="relative w-full aspect-[16/10] overflow-hidden bg-slate-100">
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img
+                          src={category.image_url}
+                          alt={category.title}
+                          loading="lazy"
+                          decoding="async"
+                          className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                        />
+                      </div>
+                    ) : (
+                      <div className="w-full aspect-[16/10] bg-[#FAF9F6] flex items-center justify-center border-b border-stone-100">
+                        <div className="w-12 h-12 rounded-2xl bg-white shadow-xs flex items-center justify-center">
+                          <CategoryBadgeIcon iconName={category.icon} />
+                        </div>
+                      </div>
                     )}
-                  </div>
-                </div>
 
-                {/* Sub-Services Cards */}
-                {subServices.length > 0 ? (
-                  <ServiceCategoryGrid subServices={subServices} />
-                ) : (
-                  <div className="bg-white rounded-2xl p-8 text-center text-xs text-slate-400 shadow-xs">
-                    Services for this category are being updated.
+                    {/* Card Body */}
+                    <div className="p-5">
+                      <h2 className="text-base sm:text-[17px] font-bold text-[#2b2d54] leading-snug mb-2 group-hover:text-[#2b2d54]">
+                        {category.title}
+                      </h2>
+                      {category.short_description && (
+                        <p className="text-xs text-slate-500 leading-relaxed font-normal line-clamp-3">
+                          {category.short_description}
+                        </p>
+                      )}
+                    </div>
                   </div>
-                )}
-              </section>
-            );
-          })}
+
+                  {/* Card Footer CTA */}
+                  <div className="px-5 pb-5 pt-2">
+                    <div className="inline-flex items-center gap-1.5 text-xs font-bold text-[#2b2d54] group-hover:text-[#e6c645] transition-colors pt-3 border-t border-stone-100 w-full">
+                      <span>Explore Service</span>
+                      <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform" />
+                    </div>
+                  </div>
+                </Link>
+              ))}
+            </div>
+          ) : (
+            <div className="bg-white rounded-2xl p-10 text-center text-sm text-slate-400 shadow-xs">
+              Services are being updated.
+            </div>
+          )}
 
           {/* ========================================================================= */}
           {/* 3. BOTTOM CONSULTATION CTA BANNER */}

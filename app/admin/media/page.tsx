@@ -17,6 +17,7 @@ import { createClient } from '@/lib/supabase/client';
 import { MediaItem } from '@/types';
 import { ImageUploader } from '@/components/admin/ImageUploader';
 import { AdminToast } from '@/components/admin/AdminToast';
+import { DeleteConfirmModal } from '@/components/admin/DeleteConfirmModal';
 
 export default function AdminMediaPage() {
   const [media, setMedia] = useState<MediaItem[]>([]);
@@ -24,6 +25,8 @@ export default function AdminMediaPage() {
   const [search, setSearch] = useState('');
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const [message, setMessage] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
+  const [deletePublicId, setDeletePublicId] = useState<string | null>(null);
+  const [deleting, setDeleting] = useState(false);
 
   useEffect(() => {
     fetchMedia();
@@ -47,24 +50,29 @@ export default function AdminMediaPage() {
     setTimeout(() => setCopiedId(null), 2000);
   };
 
-  const handleDelete = async (public_id: string) => {
-    if (!confirm('Are you sure you want to delete this media asset from Cloudinary and Supabase?')) {
-      return;
-    }
+  const handleDelete = (public_id: string) => {
+    setDeletePublicId(public_id);
+  };
 
+  const executeDelete = async () => {
+    if (!deletePublicId) return;
+    setDeleting(true);
     try {
       const res = await fetch('/api/admin/media/delete', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ public_id }),
+        body: JSON.stringify({ public_id: deletePublicId }),
       });
 
       if (!res.ok) throw new Error('Deletion failed');
 
       setMessage({ type: 'success', text: 'Media asset deleted successfully' });
-      setMedia((prev) => prev.filter((m) => m.public_id !== public_id));
+      setMedia((prev) => prev.filter((m) => m.public_id !== deletePublicId));
     } catch (err: any) {
       setMessage({ type: 'error', text: err.message || 'Failed to delete asset' });
+    } finally {
+      setDeleting(false);
+      setDeletePublicId(null);
     }
   };
 
@@ -88,6 +96,14 @@ export default function AdminMediaPage() {
       </div>
 
       <AdminToast message={message} onClose={() => setMessage(null)} />
+      <DeleteConfirmModal
+        isOpen={Boolean(deletePublicId)}
+        title="Delete Media Asset"
+        message="Are you sure you want to delete this media asset from Cloudinary and Supabase?"
+        loading={deleting}
+        onCancel={() => setDeletePublicId(null)}
+        onConfirm={executeDelete}
+      />
 
       {/* Upload Zone */}
       <div className="bg-white rounded-2xl border border-brand-border p-6 shadow-sm">

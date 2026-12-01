@@ -47,10 +47,10 @@ ON CONFLICT (id) DO UPDATE SET
 -- 2. NAVIGATION ITEMS
 INSERT INTO navigation_items (id, label, href, display_order, is_active, is_cta) VALUES
     ('00000000-0000-0000-0001-000000000001', 'Home', '/', 1, TRUE, FALSE),
-    ('00000000-0000-0000-0001-000000000002', 'Services', '/services', 2, TRUE, FALSE),
-    ('00000000-0000-0000-0001-000000000003', 'About', '/about', 3, TRUE, FALSE),
-    ('00000000-0000-0000-0001-000000000004', 'Our Team', '/our-team', 4, TRUE, FALSE),
-    ('00000000-0000-0000-0001-000000000005', 'Industries', '/industries', 5, TRUE, FALSE),
+    ('00000000-0000-0000-0001-000000000003', 'About', '/about', 2, TRUE, FALSE),
+    ('00000000-0000-0000-0001-000000000002', 'Services', '/services', 3, TRUE, FALSE),
+    ('00000000-0000-0000-0001-000000000004', 'Team', '/our-team', 5, TRUE, FALSE),
+    ('00000000-0000-0000-0001-000000000005', 'Industries', '/industries', 5, FALSE, FALSE),
     ('00000000-0000-0000-0001-000000000006', 'Careers', '/careers', 6, TRUE, FALSE),
     ('00000000-0000-0000-0001-000000000007', 'Contact', '/contact', 7, TRUE, FALSE),
     ('00000000-0000-0000-0001-000000000008', 'Talk to an Expert', '/contact', 8, TRUE, TRUE)

@@ -53,6 +53,8 @@ export default function AdminHeroPage() {
         const overrides = await res.json();
         if (overrides.hero) {
           hero = { ...(hero || {}), ...overrides.hero };
+        } else if (overrides.section_key === 'hero' || overrides.headline) {
+          hero = { ...(hero || {}), ...overrides };
         }
       }
     } catch {}

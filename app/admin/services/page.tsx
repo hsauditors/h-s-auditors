@@ -28,9 +28,13 @@ import {
   ChevronUp,
   ExternalLink,
 } from 'lucide-react';
-import { SubService } from '@/types';
+import { SubService, RichServiceContent } from '@/types';
+import { slugifyTitle } from '@/lib/utils';
 import { DynamicIcon } from '@/components/ui/DynamicIcon';
 import { AdminToast } from '@/components/admin/AdminToast';
+import { ServiceRichContentEditor } from '@/components/admin/ServiceRichContentEditor';
+import { DeleteConfirmModal } from '@/components/admin/DeleteConfirmModal';
+import { useBodyScrollLock } from '@/lib/hooks/useBodyScrollLock';
 
 interface ServiceCategory {
   id: string;
@@ -99,6 +103,15 @@ export default function AdminServicesPage() {
   const [subCardUploading, setSubCardUploading] = useState(false);
   const [isDraggingCard, setIsDraggingCard] = useState(false);
   const subCardFileInputRef = useRef<HTMLInputElement>(null);
+
+  const [deleteTarget, setDeleteTarget] = useState<
+    | { type: 'category'; id: string }
+    | { type: 'sub'; categoryId: string; subId: string }
+    | null
+  >(null);
+  const [deleting, setDeleting] = useState(false);
+
+  useBodyScrollLock(isCategoryModalOpen || isSubCardModalOpen);
 
   useEffect(() => {
     fetchInitialData();
@@ -292,11 +305,12 @@ export default function AdminServicesPage() {
     if (file) await handleUploadCategoryFile(file);
   };
 
-  const handleDeleteCategory = async (id: string) => {
-    if (!confirm('Are you sure you want to delete this service and all its cards?')) {
-      return;
-    }
+  const handleDeleteCategory = (id: string) => {
+    setDeleteTarget({ type: 'category', id });
+  };
 
+  const executeDeleteCategory = async (id: string) => {
+    setDeleting(true);
     try {
       const res = await fetch('/api/admin/content/save', {
         method: 'DELETE',
@@ -312,6 +326,9 @@ export default function AdminServicesPage() {
       fetchServices();
     } catch (err: any) {
       setMessage({ type: 'error', text: err.message || 'Error deleting service' });
+    } finally {
+      setDeleting(false);
+      setDeleteTarget(null);
     }
   };
 
@@ -452,12 +469,15 @@ export default function AdminServicesPage() {
     if (file) await handleUploadCardFile(file);
   };
 
-  const handleDeleteSubCard = async (categoryId: string, subId: string) => {
-    if (!confirm('Are you sure you want to remove this service card?')) return;
+  const handleDeleteSubCard = (categoryId: string, subId: string) => {
+    setDeleteTarget({ type: 'sub', categoryId, subId });
+  };
 
+  const executeDeleteSubCard = async (categoryId: string, subId: string) => {
     const cat = categories.find((c) => c.id === categoryId);
     if (!cat) return;
 
+    setDeleting(true);
     const updatedSubServices = (cat.sub_services || []).filter((s) => s.id !== subId);
     const updatedCategory = { ...cat, sub_services: updatedSubServices };
 
@@ -481,6 +501,9 @@ export default function AdminServicesPage() {
     } catch (err: any) {
       setMessage({ type: 'error', text: err.message || 'Error deleting card' });
       fetchServices();
+    } finally {
+      setDeleting(false);
+      setDeleteTarget(null);
     }
   };
 
@@ -875,6 +898,15 @@ export default function AdminServicesPage() {
                       <h2 className="text-base font-bold text-[#0B192C]">
                         {category.title}
                       </h2>
+                      <a
+                        href={`/services/${category.slug}`}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="p-1 text-gray-400 hover:text-blue-600 transition-colors"
+                        title="View live category page in new tab"
+                      >
+                        <ExternalLink className="w-3.5 h-3.5" />
+                      </a>
                       <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-blue-50 text-blue-700 border border-blue-100">
                         {subServices.length} Cards
                       </span>
@@ -991,6 +1023,15 @@ export default function AdminServicesPage() {
                           {/* Sub-Card Actions */}
                           <div className="pt-2.5 mt-3 border-t border-gray-100 flex items-center justify-end">
                             <div className="flex items-center gap-1">
+                              <a
+                                href={`/services/${category.slug}/${sub.slug || slugifyTitle(sub.title) || sub.id}`}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="p-1 text-gray-500 hover:text-blue-600 hover:bg-blue-50 rounded transition-colors"
+                                title="View live sub-service page in new tab"
+                              >
+                                <ExternalLink className="w-3.5 h-3.5" />
+                              </a>
                               <button
                                 type="button"
                                 onClick={() => handleOpenEditSubCard(category.id, sub)}
@@ -1025,7 +1066,7 @@ export default function AdminServicesPage() {
       {/* ========================================================================= */}
       {isCategoryModalOpen && editingCategory && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/50 backdrop-blur-xs">
-          <div className="bg-white rounded-2xl max-w-lg w-full max-h-[90vh] overflow-y-auto p-5 sm:p-6 shadow-xl border border-gray-200">
+          <div className="bg-white rounded-2xl max-w-3xl w-full max-h-[92vh] overflow-y-auto p-5 sm:p-6 shadow-xl border border-gray-200">
             <div className="flex items-center justify-between pb-3 border-b border-gray-100">
               <h3 className="text-base font-bold text-[#0B192C]">
                 {editingCategory.id ? 'Edit Service' : 'Create New Service'}
@@ -1215,6 +1256,63 @@ export default function AdminServicesPage() {
                 />
               </div>
 
+              {/* RICH CMS DETAIL PAGE CONTENT FOR MAIN SERVICE */}
+              <ServiceRichContentEditor
+                value={{
+                  badge_text: editingCategory.badge_text || '',
+                  hero_headline: editingCategory.hero_headline || '',
+                  hero_subtitle: editingCategory.hero_subtitle || '',
+                  overview_content: editingCategory.long_description || '',
+                  highlight_cards: Array.isArray(editingCategory.highlight_cards)
+                    ? editingCategory.highlight_cards
+                    : [],
+                  decision_guide: Array.isArray(editingCategory.decision_guide)
+                    ? editingCategory.decision_guide
+                    : [],
+                  key_figures: Array.isArray(editingCategory.key_figures)
+                    ? editingCategory.key_figures
+                    : [],
+                  due_dates: Array.isArray(editingCategory.due_dates)
+                    ? editingCategory.due_dates
+                    : [],
+                  process_steps: Array.isArray(editingCategory.process_steps)
+                    ? editingCategory.process_steps.map((st: any, i: number) => ({
+                        step: st?.step || i + 1,
+                        title: typeof st === 'string' ? st : st?.title || '',
+                        description: typeof st === 'string' ? '' : st?.description || '',
+                      }))
+                    : [],
+                  faqs: Array.isArray(editingCategory.faqs) ? editingCategory.faqs : [],
+                  latest_updates: Array.isArray(editingCategory.latest_updates)
+                    ? editingCategory.latest_updates
+                    : [],
+                  key_terms: Array.isArray(editingCategory.key_terms)
+                    ? editingCategory.key_terms
+                    : [],
+                  seo_title: editingCategory.seo_title || '',
+                  seo_description: editingCategory.seo_description || '',
+                }}
+                onChange={(updated: RichServiceContent) =>
+                  setEditingCategory({
+                    ...editingCategory,
+                    badge_text: updated.badge_text,
+                    hero_headline: updated.hero_headline,
+                    hero_subtitle: updated.hero_subtitle,
+                    long_description: updated.overview_content,
+                    highlight_cards: updated.highlight_cards,
+                    decision_guide: updated.decision_guide,
+                    key_figures: updated.key_figures,
+                    due_dates: updated.due_dates,
+                    process_steps: updated.process_steps,
+                    faqs: updated.faqs,
+                    latest_updates: updated.latest_updates,
+                    key_terms: updated.key_terms,
+                    seo_title: updated.seo_title,
+                    seo_description: updated.seo_description,
+                  })
+                }
+              />
+
               <div className="flex items-center justify-end gap-2 pt-3 border-t border-gray-100">
                 <button
                   type="button"
@@ -1242,7 +1340,7 @@ export default function AdminServicesPage() {
       {/* ========================================================================= */}
       {isSubCardModalOpen && editingSubCard && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/50 backdrop-blur-xs">
-          <div className="bg-white rounded-2xl max-w-lg w-full max-h-[92vh] overflow-y-auto p-5 sm:p-6 shadow-xl border border-gray-200">
+          <div className="bg-white rounded-2xl max-w-3xl w-full max-h-[92vh] overflow-y-auto p-5 sm:p-6 shadow-xl border border-gray-200">
             <div className="flex items-center justify-between pb-3 border-b border-gray-100">
               <div>
                 <h3 className="text-base font-bold text-[#0B192C]">
@@ -1282,10 +1380,25 @@ export default function AdminServicesPage() {
 
               <div>
                 <label className="block text-xs font-semibold text-gray-700 mb-1">
-                  Card Description *
+                  URL Slug (Optional)
+                </label>
+                <input
+                  type="text"
+                  placeholder="e.g. gst-filing (auto-generated from title if blank)"
+                  value={editingSubCard.slug || ''}
+                  onChange={(e) =>
+                    setEditingSubCard({ ...editingSubCard, slug: e.target.value })
+                  }
+                  className="w-full text-xs px-3.5 py-2.5 rounded-xl border border-gray-300 focus:border-blue-600 outline-none"
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-semibold text-gray-700 mb-1">
+                  Card Short Description *
                 </label>
                 <textarea
-                  rows={3}
+                  rows={2}
                   required
                   placeholder="Accurate, hassle-free GST registration, monthly returns and reconciliation."
                   value={editingSubCard.description}
@@ -1295,6 +1408,32 @@ export default function AdminServicesPage() {
                   className="w-full text-xs px-3.5 py-2.5 rounded-xl border border-gray-300 focus:border-blue-600 focus:ring-1 focus:ring-blue-600 outline-none resize-none"
                 />
               </div>
+
+              {/* RICH CMS DETAIL PAGE CONTENT FOR SUB-SERVICE */}
+              <ServiceRichContentEditor
+                value={{
+                  badge_text: editingSubCard.badge_text || '',
+                  hero_headline: editingSubCard.hero_headline || '',
+                  hero_subtitle: editingSubCard.hero_subtitle || '',
+                  overview_content: editingSubCard.overview_content || '',
+                  highlight_cards: editingSubCard.highlight_cards || [],
+                  decision_guide: editingSubCard.decision_guide || [],
+                  key_figures: editingSubCard.key_figures || [],
+                  due_dates: editingSubCard.due_dates || [],
+                  process_steps: editingSubCard.process_steps || [],
+                  faqs: editingSubCard.faqs || [],
+                  latest_updates: editingSubCard.latest_updates || [],
+                  key_terms: editingSubCard.key_terms || [],
+                  seo_title: editingSubCard.seo_title || '',
+                  seo_description: editingSubCard.seo_description || '',
+                }}
+                onChange={(updated: RichServiceContent) =>
+                  setEditingSubCard({
+                    ...editingSubCard,
+                    ...updated,
+                  })
+                }
+              />
 
               {/* CARD IMAGE SECTION (Drag & Drop + URL) */}
               <div className="p-3.5 bg-slate-50/80 rounded-xl border border-slate-200 space-y-2.5">
@@ -1420,6 +1559,26 @@ export default function AdminServicesPage() {
           </div>
         </div>
       )}
+
+      <DeleteConfirmModal
+        isOpen={Boolean(deleteTarget)}
+        title={deleteTarget?.type === 'category' ? 'Delete Service' : 'Delete Service Card'}
+        message={
+          deleteTarget?.type === 'category'
+            ? 'Are you sure you want to delete this service and all its sub-service cards?'
+            : 'Are you sure you want to remove this service card?'
+        }
+        loading={deleting}
+        onCancel={() => setDeleteTarget(null)}
+        onConfirm={() => {
+          if (!deleteTarget) return;
+          if (deleteTarget.type === 'category') {
+            executeDeleteCategory(deleteTarget.id);
+          } else {
+            executeDeleteSubCard(deleteTarget.categoryId, deleteTarget.subId);
+          }
+        }}
+      />
     </div>
   );
 }

@@ -18,6 +18,8 @@ import { createClient } from '@/lib/supabase/client';
 import { TeamMember } from '@/types';
 import { ImageUploader } from '@/components/admin/ImageUploader';
 import { AdminToast } from '@/components/admin/AdminToast';
+import { DeleteConfirmModal } from '@/components/admin/DeleteConfirmModal';
+import { useBodyScrollLock } from '@/lib/hooks/useBodyScrollLock';
 
 export default function AdminTeamPage() {
   const [members, setMembers] = useState<TeamMember[]>([]);
@@ -26,6 +28,10 @@ export default function AdminTeamPage() {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
+  const [deleteId, setDeleteId] = useState<string | null>(null);
+  const [deleting, setDeleting] = useState(false);
+
+  useBodyScrollLock(isModalOpen);
 
   useEffect(() => {
     fetchTeam();
@@ -65,17 +71,26 @@ export default function AdminTeamPage() {
     setIsModalOpen(true);
   };
 
-  const handleDelete = async (id: string) => {
-    if (!confirm('Are you sure you want to remove this team member?')) return;
+  const handleDelete = (id: string) => {
+    setDeleteId(id);
+  };
 
-    const supabase = createClient();
-    const { error } = await supabase.from('team_members').delete().eq('id', id);
+  const executeDelete = async () => {
+    if (!deleteId) return;
+    setDeleting(true);
+    try {
+      const supabase = createClient();
+      const { error } = await supabase.from('team_members').delete().eq('id', deleteId);
 
-    if (error) {
-      setMessage({ type: 'error', text: error.message });
-    } else {
-      setMessage({ type: 'success', text: 'Team member removed' });
-      fetchTeam();
+      if (error) {
+        setMessage({ type: 'error', text: error.message });
+      } else {
+        setMessage({ type: 'success', text: 'Team member removed' });
+        fetchTeam();
+      }
+    } finally {
+      setDeleting(false);
+      setDeleteId(null);
     }
   };
 
@@ -143,6 +158,14 @@ export default function AdminTeamPage() {
       </div>
 
       <AdminToast message={message} onClose={() => setMessage(null)} />
+      <DeleteConfirmModal
+        isOpen={Boolean(deleteId)}
+        title="Remove Team Member"
+        message="Are you sure you want to remove this team member?"
+        loading={deleting}
+        onCancel={() => setDeleteId(null)}
+        onConfirm={executeDelete}
+      />
 
       {/* Team List */}
       <div className="bg-white rounded-2xl border border-brand-border shadow-sm overflow-hidden">

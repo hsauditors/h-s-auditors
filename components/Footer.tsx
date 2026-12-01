@@ -38,9 +38,9 @@ export function Footer({ settings }: FooterProps) {
   const quickLinks = [
     { label: 'Home', href: '/' },
     { label: 'Services', href: '/services' },
+    { label: 'Tax Calculators', href: '/tax-calculators' },
     { label: 'About', href: '/about' },
-    { label: 'Our Team', href: '/our-team' },
-    { label: 'Industries', href: '/industries' },
+    { label: 'Team', href: '/our-team' },
     { label: 'Careers', href: '/careers' },
     { label: 'Contact', href: '/contact' },
   ];

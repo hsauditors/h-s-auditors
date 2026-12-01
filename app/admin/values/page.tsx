@@ -17,6 +17,7 @@ import { createClient } from '@/lib/supabase/client';
 import { ValueItem } from '@/types';
 import { DynamicIcon } from '@/components/ui/DynamicIcon';
 import { AdminToast } from '@/components/admin/AdminToast';
+import { useBodyScrollLock } from '@/lib/hooks/useBodyScrollLock';
 
 export default function AdminValuesPage() {
   const [values, setValues] = useState<ValueItem[]>([]);
@@ -25,6 +26,8 @@ export default function AdminValuesPage() {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
+
+  useBodyScrollLock(isModalOpen);
 
   useEffect(() => {
     fetchValues();
