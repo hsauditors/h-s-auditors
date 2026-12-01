@@ -199,3 +199,79 @@ export interface ContactFormData {
   message: string;
 }
 
+export interface TaxSlab {
+  upto: number | null; // null means no upper limit (infinity)
+  rate: number; // percentage e.g. 5, 10, 15, 20, 25, 30
+}
+
+export interface TaxYearRates {
+  new_regime_slabs: TaxSlab[];
+  new_regime_std_deduction: number;
+  new_regime_rebate_limit: number;
+  old_regime_slabs: TaxSlab[];
+  old_regime_senior_slabs: TaxSlab[];
+  old_regime_super_senior_slabs: TaxSlab[];
+  old_regime_std_deduction: number;
+  old_regime_rebate_limit: number;
+  cess_percent: number;
+  advance_tax_threshold: number;
+  stcg_equity_rate: number;
+  ltcg_equity_rate: number;
+  ltcg_equity_exemption: number;
+  ltcg_other_rate: number;
+  gst_rates: number[];
+  gratuity_exempt_limit: number;
+}
+
+export interface TaxYearConfig {
+  id: string;
+  year_key: string;
+  label: string;
+  is_default: boolean;
+  is_active: boolean;
+  display_order: number;
+  config: TaxYearRates;
+  created_at?: string;
+  updated_at?: string;
+}
+
+export interface RateLimitRow {
+  col1: string;
+  col2: string;
+  col3: string;
+}
+
+export interface WorkedExampleRow {
+  label: string;
+  value: string;
+  is_total?: boolean;
+}
+
+export interface WorkedExampleData {
+  title?: string;
+  description?: string;
+  rows?: WorkedExampleRow[];
+}
+
+export interface TaxCalculatorItem {
+  id: string;
+  slug: string;
+  title: string;
+  short_description: string;
+  hero_headline?: string;
+  hero_subtitle?: string;
+  icon: string;
+  how_it_works?: string;
+  rates_and_limits?: RateLimitRow[];
+  worked_example?: WorkedExampleData;
+  leaves_out?: string[];
+  faqs?: FAQItem[];
+  key_terms?: KeyTermItem[];
+  display_order: number;
+  is_active: boolean;
+  seo_title?: string;
+  seo_description?: string;
+  created_at?: string;
+  updated_at?: string;
+}
+

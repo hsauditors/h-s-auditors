@@ -1,6 +1,10 @@
 import { createClient } from './supabase/server';
 import { slugifyTitle } from './utils';
 import {
+  DEFAULT_TAX_CALCULATORS,
+  DEFAULT_TAX_YEAR_CONFIGS,
+} from './calculators/defaults';
+import {
   SiteSettings,
   NavigationItem,
   HomepageSection,
@@ -26,6 +30,8 @@ import {
   FAQItem,
   LatestUpdateItem,
   KeyTermItem,
+  TaxYearConfig,
+  TaxCalculatorItem,
 } from '@/types';
 
 export async function getSiteSettings(): Promise<SiteSettings | null> {
@@ -579,4 +585,51 @@ export async function getUnifiedServiceData(
     seo_title: parentService.seo_title || `${parentService.title} | H&S Auditors`,
     seo_description: parentService.seo_description || parentService.short_description,
   };
+}
+
+export async function getTaxYearConfigs(): Promise<TaxYearConfig[]> {
+  try {
+    const supabase = createClient();
+    const { data, error } = await supabase
+      .from('tax_year_configs')
+      .select('*')
+      .eq('is_active', true)
+      .order('display_order', { ascending: true });
+
+    if (!error && data && data.length > 0) {
+      return data as TaxYearConfig[];
+    }
+  } catch {}
+
+  return DEFAULT_TAX_YEAR_CONFIGS;
+}
+
+export async function getTaxCalculators(): Promise<TaxCalculatorItem[]> {
+  try {
+    const supabase = createClient();
+    const { data, error } = await supabase
+      .from('tax_calculators')
+      .select('*')
+      .eq('is_active', true)
+      .order('display_order', { ascending: true });
+
+    if (!error && data && data.length > 0) {
+      const dbMap = new Map((data as TaxCalculatorItem[]).map((c) => [c.slug, c]));
+      // Merge DB overrides with default calculator definitions so all 6 slugs remain available
+      const mergedDefaults = DEFAULT_TAX_CALCULATORS.map((def) => dbMap.get(def.slug) || def);
+      const extraDb = (data as TaxCalculatorItem[]).filter(
+        (c) => !DEFAULT_TAX_CALCULATORS.some((def) => def.slug === c.slug)
+      );
+      return [...mergedDefaults, ...extraDb].sort(
+        (a, b) => (a.display_order || 0) - (b.display_order || 0)
+      );
+    }
+  } catch {}
+
+  return DEFAULT_TAX_CALCULATORS;
+}
+
+export async function getTaxCalculatorBySlug(slug: string): Promise<TaxCalculatorItem | null> {
+  const all = await getTaxCalculators();
+  return all.find((c) => c.slug === slug) || null;
 }

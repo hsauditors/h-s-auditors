@@ -6,7 +6,6 @@ import Image from 'next/image';
 import {
   ArrowRight,
   Phone,
-  MessageCircle,
   ChevronDown,
   ChevronLeft,
   ChevronRight,
@@ -18,8 +17,10 @@ import {
   HelpCircle,
   BookOpen,
 } from 'lucide-react';
+import { WhatsAppIcon } from './ui/WhatsAppIcon';
 import { UnifiedServiceDetailData, SiteSettings } from '@/types';
 import { openConsultationModal } from './ConsultationModal';
+import { DEFAULT_TAX_CALCULATORS } from '@/lib/calculators/defaults';
 
 interface ServiceDetailTemplateProps {
   data: UnifiedServiceDetailData;
@@ -192,7 +193,7 @@ export function ServiceDetailTemplate({ data, settings }: ServiceDetailTemplateP
                   rel="noopener noreferrer"
                   className="inline-flex items-center gap-2 bg-[#25D366] hover:bg-[#20ba59] text-white px-5 py-3 rounded-xl text-xs sm:text-sm font-bold shadow-xs hover:shadow-md transition-all cursor-pointer"
                 >
-                  <MessageCircle className="w-4 h-4 fill-white text-transparent" />
+                  <WhatsAppIcon variant="white" className="w-4 h-4" />
                   <span>WhatsApp us about {data.title}</span>
                 </a>
 
@@ -589,7 +590,7 @@ export function ServiceDetailTemplate({ data, settings }: ServiceDetailTemplateP
                   rel="noopener noreferrer"
                   className="inline-flex items-center gap-2 bg-[#25D366] hover:bg-[#20ba59] text-white px-5 py-3 rounded-xl text-xs font-bold shadow-xs hover:shadow-md transition-all cursor-pointer"
                 >
-                  <MessageCircle className="w-4 h-4 fill-white text-transparent" />
+                  <WhatsAppIcon variant="white" className="w-4 h-4" />
                   <span>WhatsApp Us</span>
                 </a>
                 <a
@@ -792,7 +793,7 @@ export function ServiceDetailTemplate({ data, settings }: ServiceDetailTemplateP
                   rel="noopener noreferrer"
                   className="w-full inline-flex items-center justify-center gap-2 bg-[#25D366] hover:bg-[#20ba59] text-white px-4 py-2.5 rounded-xl text-xs font-bold transition-all cursor-pointer shadow-xs"
                 >
-                  <MessageCircle className="w-4 h-4 fill-white text-transparent" />
+                  <WhatsAppIcon variant="white" className="w-4 h-4" />
                   <span>WhatsApp Us</span>
                 </a>
 
@@ -829,6 +830,25 @@ export function ServiceDetailTemplate({ data, settings }: ServiceDetailTemplateP
                   </div>
                 </div>
               )}
+
+              {/* CARD D: WORK IT OUT FIRST (TAX CALCULATORS) */}
+              <div className="bg-white rounded-2xl border border-stone-200/70 p-5 shadow-xs">
+                <div className="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-3 px-2">
+                  Work it out first
+                </div>
+                <div className="space-y-1">
+                  {DEFAULT_TAX_CALCULATORS.map((calc) => (
+                    <Link
+                      key={calc.slug}
+                      href={`/tax-calculators/${calc.slug}`}
+                      className="flex items-center justify-between px-3 py-2 rounded-xl text-xs text-slate-600 hover:text-[#2b2d54] hover:bg-stone-50 font-medium transition-colors"
+                    >
+                      <span className="truncate pr-2">{calc.title}</span>
+                      <ArrowRight className="w-3 h-3 text-slate-400 flex-shrink-0" />
+                    </Link>
+                  ))}
+                </div>
+              </div>
             </div>
           </aside>
         </div>

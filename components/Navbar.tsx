@@ -7,8 +7,9 @@ import { ArrowRight, ChevronDown } from 'lucide-react';
 import { NavigationItem, SiteSettings } from '@/types';
 import { BrandLogo } from './BrandLogo';
 import { MobileMenu } from './MobileMenu';
-import { openConsultationModal } from './ConsultationModal';
 import { DynamicIcon } from './ui/DynamicIcon';
+import { WhatsAppIcon } from './ui/WhatsAppIcon';
+import { DEFAULT_TAX_CALCULATORS } from '@/lib/calculators/defaults';
 
 export interface MenuServiceItem {
   id: string;
@@ -37,7 +38,9 @@ export function Navbar({ navItems = [], settings, services }: NavbarProps) {
     services || cachedMenuServices || []
   );
   const [servicesMenuOpen, setServicesMenuOpen] = useState(false);
+  const [calcMenuOpen, setCalcMenuOpen] = useState(false);
   const closeTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const calcCloseTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
     if (services && services.length > 0) {
@@ -69,9 +72,11 @@ export function Navbar({ navItems = [], settings, services }: NavbarProps) {
   // Close dropdown on route change
   useEffect(() => {
     setServicesMenuOpen(false);
+    setCalcMenuOpen(false);
   }, [pathname]);
 
   const openServicesMenu = () => {
+    setCalcMenuOpen(false);
     if (closeTimerRef.current) {
       clearTimeout(closeTimerRef.current);
       closeTimerRef.current = null;
@@ -86,10 +91,65 @@ export function Navbar({ navItems = [], settings, services }: NavbarProps) {
     }, 150);
   };
 
-  const regularLinks = (navItems || [])
+  const openCalcMenu = () => {
+    setServicesMenuOpen(false);
+    if (calcCloseTimerRef.current) {
+      clearTimeout(calcCloseTimerRef.current);
+      calcCloseTimerRef.current = null;
+    }
+    setCalcMenuOpen(true);
+  };
+
+  const scheduleCloseCalcMenu = () => {
+    if (calcCloseTimerRef.current) clearTimeout(calcCloseTimerRef.current);
+    calcCloseTimerRef.current = setTimeout(() => {
+      setCalcMenuOpen(false);
+    }, 150);
+  };
+
+  const NAV_ORDER: Record<string, number> = {
+    '/': 1,
+    '/about': 2,
+    '/services': 3,
+    '/tax-calculators': 4,
+    '/our-team': 5,
+    '/careers': 6,
+    '/contact': 7,
+  };
+
+  const baseLinks = (navItems || [])
     .filter((i) => !i.is_cta && i.is_active !== false && i.href !== '/industries' && i.label?.toLowerCase() !== 'industries')
     .map((i) => (i.label === 'Our Team' ? { ...i, label: 'Team' } : i));
+
+  const hasCalculators = baseLinks.some((i) => i.href === '/tax-calculators');
+  const regularLinks = (
+    hasCalculators
+      ? baseLinks
+      : [
+          ...baseLinks,
+          {
+            id: 'nav-calculators',
+            label: 'Calculators',
+            href: '/tax-calculators',
+            display_order: 4,
+            is_active: true,
+            is_cta: false,
+            created_at: '',
+          },
+        ]
+  ).sort((a, b) => {
+    const pA = (a.href || '/').replace(/\/+$/, '') || '/';
+    const pB = (b.href || '/').replace(/\/+$/, '') || '/';
+    return (NAV_ORDER[pA] ?? 99) - (NAV_ORDER[pB] ?? 99);
+  });
+
   const ctaItem = (navItems || []).find((i) => i.is_cta && i.is_active !== false);
+
+  const phone = settings?.phone || settings?.landline || '+91 94970 82725';
+  const whatsappNumber = phone.replace(/[^0-9]/g, '');
+  const whatsappUrl = `https://wa.me/${whatsappNumber}?text=${encodeURIComponent(
+    'Hello H&S Auditors, I would like to speak with an expert regarding your accounting, tax, or compliance services.'
+  )}`;
 
   return (
     <header className="sticky top-0 z-40 w-full bg-white/95 backdrop-blur-md shadow-[0_4px_20px_rgba(10,19,34,0.04)] transition-all">
@@ -207,6 +267,71 @@ export function Navbar({ navItems = [], settings, services }: NavbarProps) {
                 );
               }
 
+              if (itemPath === '/tax-calculators') {
+                return (
+                  <div
+                    key={item.id}
+                    className="relative"
+                    onMouseEnter={openCalcMenu}
+                    onMouseLeave={scheduleCloseCalcMenu}
+                  >
+                    <Link
+                      href="/tax-calculators"
+                      aria-current={pathname?.startsWith('/tax-calculators') ? 'page' : undefined}
+                      onClick={() => setCalcMenuOpen(false)}
+                      className={`inline-flex items-center gap-1 px-3.5 py-1.5 text-[13px] sm:text-[13.5px] tracking-tight transition-all duration-150 relative rounded-lg ${
+                        pathname?.startsWith('/tax-calculators') || calcMenuOpen
+                          ? 'text-[#2b2d54] font-bold bg-[#2b2d54]/5 after:absolute after:-bottom-1 after:left-3 after:right-3 after:h-[2.5px] after:bg-[#fcdd5e] after:rounded-full'
+                          : 'text-slate-600 font-medium hover:text-[#2b2d54] hover:bg-stone-100/60'
+                      }`}
+                    >
+                      <span>{item.label}</span>
+                      <ChevronDown
+                        className={`w-3.5 h-3.5 transition-transform duration-200 ${
+                          calcMenuOpen ? 'rotate-180 text-[#2b2d54]' : 'text-slate-400'
+                        }`}
+                      />
+                    </Link>
+
+                    {calcMenuOpen && (
+                      <div
+                        onMouseEnter={openCalcMenu}
+                        onMouseLeave={scheduleCloseCalcMenu}
+                        className="absolute left-0 top-[44px] w-[300px] bg-white rounded-2xl shadow-[0_20px_50px_rgba(10,19,34,0.14)] border border-stone-200/80 p-3 z-50"
+                      >
+                        <div className="space-y-1">
+                          {DEFAULT_TAX_CALCULATORS.map((calc) => (
+                            <Link
+                              key={calc.slug}
+                              href={`/tax-calculators/${calc.slug}`}
+                              onClick={() => setCalcMenuOpen(false)}
+                              className="flex items-center gap-2.5 px-3 py-2 rounded-xl hover:bg-[#FAF9F6] transition-colors group"
+                            >
+                              <span className="w-7 h-7 rounded-lg bg-[#FAF9F6] border border-stone-200/80 flex items-center justify-center text-[#2b2d54] group-hover:bg-[#2b2d54] group-hover:text-[#fcdd5e] transition-colors flex-shrink-0">
+                                <DynamicIcon name={calc.icon} className="w-3.5 h-3.5" />
+                              </span>
+                              <span className="text-[12.5px] font-semibold text-[#2b2d54] truncate">
+                                {calc.title}
+                              </span>
+                            </Link>
+                          ))}
+                        </div>
+                        <div className="mt-2 pt-2.5 border-t border-stone-100 px-2">
+                          <Link
+                            href="/tax-calculators"
+                            onClick={() => setCalcMenuOpen(false)}
+                            className="inline-flex items-center gap-1.5 text-xs font-bold text-[#2b2d54] hover:text-[#e6c645] transition-colors group"
+                          >
+                            <span>View all calculators</span>
+                            <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform" />
+                          </Link>
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                );
+              }
+
               return (
                 <Link
                   key={item.id}
@@ -224,16 +349,18 @@ export function Navbar({ navItems = [], settings, services }: NavbarProps) {
             })}
           </nav>
 
-          {/* Right: Bespoke CTA Button */}
+          {/* Right: Bespoke CTA Button -> WhatsApp */}
           <div className="hidden lg:flex items-center">
-            <button
-              type="button"
-              onClick={() => openConsultationModal()}
+            <a
+              href={whatsappUrl}
+              target="_blank"
+              rel="noopener noreferrer"
               className="inline-flex items-center gap-2 bg-[#2b2d54] hover:bg-[#222443] text-white px-5 py-3 rounded-xl font-semibold text-xs sm:text-[13px] tracking-wide shadow-sm hover:shadow-md transition-all duration-200 group cursor-pointer"
             >
-              <span>{ctaItem?.label || 'Book a Consultation'}</span>
+              <WhatsAppIcon className="w-4 h-4 text-[#25D366]" />
+              <span>{ctaItem?.label || 'Talk to an Expert'}</span>
               <ArrowRight className="w-3.5 h-3.5 text-[#fcdd5e] transition-transform duration-200 group-hover:translate-x-1" />
-            </button>
+            </a>
           </div>
 
           {/* Mobile Menu trigger */}
