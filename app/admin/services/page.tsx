@@ -339,10 +339,18 @@ export default function AdminServicesPage() {
     setMessage(null);
 
     const catId = editingCategory.id || `cat_${Date.now()}`;
-    const slug =
-      slugify(editingCategory.title) ||
-      editingCategory.slug ||
-      catId;
+    const baseSlug = slugify(editingCategory.title) || catId;
+    const otherCategorySlugs = new Set(
+      categories
+        .filter((c) => c.id !== catId)
+        .map((c) => (c.slug || '').toLowerCase())
+    );
+    let slug = baseSlug;
+    let suffix = 2;
+    while (otherCategorySlugs.has(slug.toLowerCase())) {
+      slug = `${baseSlug}-${suffix}`;
+      suffix += 1;
+    }
 
     const payload = {
       ...editingCategory,
@@ -519,12 +527,31 @@ export default function AdminServicesPage() {
     const currentSubs = cat.sub_services || [];
     const existingIndex = currentSubs.findIndex((s) => s.id === editingSubCard.id);
 
+    // Always auto-generate unique slug from title
+    const baseSlug = slugifyTitle(editingSubCard.title) || editingSubCard.id;
+    const otherSubSlugs = new Set(
+      currentSubs
+        .filter((s) => s.id !== editingSubCard.id)
+        .map((s) => (s.slug || slugifyTitle(s.title) || s.id).toLowerCase())
+    );
+    let uniqueSlug = baseSlug;
+    let suffix = 2;
+    while (otherSubSlugs.has(uniqueSlug.toLowerCase())) {
+      uniqueSlug = `${baseSlug}-${suffix}`;
+      suffix += 1;
+    }
+
+    const savedSubCard: SubService = {
+      ...editingSubCard,
+      slug: uniqueSlug,
+    };
+
     let updatedSubs: SubService[];
     if (existingIndex >= 0) {
       updatedSubs = [...currentSubs];
-      updatedSubs[existingIndex] = editingSubCard;
+      updatedSubs[existingIndex] = savedSubCard;
     } else {
-      updatedSubs = [...currentSubs, editingSubCard];
+      updatedSubs = [...currentSubs, savedSubCard];
     }
 
     const updatedCategory = {
@@ -1266,6 +1293,12 @@ export default function AdminServicesPage() {
                   highlight_cards: Array.isArray(editingCategory.highlight_cards)
                     ? editingCategory.highlight_cards
                     : [],
+                  what_we_do: Array.isArray(editingCategory.what_we_do)
+                    ? editingCategory.what_we_do
+                    : [],
+                  who_needs_it: Array.isArray(editingCategory.who_needs_it)
+                    ? editingCategory.who_needs_it
+                    : [],
                   decision_guide: Array.isArray(editingCategory.decision_guide)
                     ? editingCategory.decision_guide
                     : [],
@@ -1300,6 +1333,8 @@ export default function AdminServicesPage() {
                     hero_subtitle: updated.hero_subtitle,
                     long_description: updated.overview_content,
                     highlight_cards: updated.highlight_cards,
+                    what_we_do: updated.what_we_do,
+                    who_needs_it: updated.who_needs_it,
                     decision_guide: updated.decision_guide,
                     key_figures: updated.key_figures,
                     due_dates: updated.due_dates,
@@ -1380,21 +1415,6 @@ export default function AdminServicesPage() {
 
               <div>
                 <label className="block text-xs font-semibold text-gray-700 mb-1">
-                  URL Slug (Optional)
-                </label>
-                <input
-                  type="text"
-                  placeholder="e.g. gst-filing (auto-generated from title if blank)"
-                  value={editingSubCard.slug || ''}
-                  onChange={(e) =>
-                    setEditingSubCard({ ...editingSubCard, slug: e.target.value })
-                  }
-                  className="w-full text-xs px-3.5 py-2.5 rounded-xl border border-gray-300 focus:border-blue-600 outline-none"
-                />
-              </div>
-
-              <div>
-                <label className="block text-xs font-semibold text-gray-700 mb-1">
                   Card Short Description *
                 </label>
                 <textarea
@@ -1417,6 +1437,8 @@ export default function AdminServicesPage() {
                   hero_subtitle: editingSubCard.hero_subtitle || '',
                   overview_content: editingSubCard.overview_content || '',
                   highlight_cards: editingSubCard.highlight_cards || [],
+                  what_we_do: editingSubCard.what_we_do || [],
+                  who_needs_it: editingSubCard.who_needs_it || [],
                   decision_guide: editingSubCard.decision_guide || [],
                   key_figures: editingSubCard.key_figures || [],
                   due_dates: editingSubCard.due_dates || [],

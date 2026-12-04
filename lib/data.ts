@@ -388,6 +388,8 @@ export async function getSubServices(serviceId?: string): Promise<SubServiceEnti
         hero_subtitle: sub.hero_subtitle || '',
         image_url: sub.image_url || parent.image_url || '',
         highlight_cards: Array.isArray(sub.highlight_cards) ? sub.highlight_cards : [],
+        what_we_do: Array.isArray(sub.what_we_do) ? sub.what_we_do : [],
+        who_needs_it: Array.isArray(sub.who_needs_it) ? sub.who_needs_it : [],
         decision_guide: Array.isArray(sub.decision_guide) ? sub.decision_guide : [],
         key_figures: Array.isArray(sub.key_figures) ? sub.key_figures : [],
         due_dates: Array.isArray(sub.due_dates) ? sub.due_dates : [],
@@ -515,6 +517,8 @@ export async function getUnifiedServiceData(
       short_description: sub.short_description || '',
       overview_content: sub.overview_content || sub.short_description || '',
       highlight_cards: Array.isArray(sub.highlight_cards) ? sub.highlight_cards : [],
+      what_we_do: Array.isArray((sub as any).what_we_do) ? (sub as any).what_we_do : [],
+      who_needs_it: Array.isArray((sub as any).who_needs_it) ? (sub as any).who_needs_it : [],
       sub_services: [],
       decision_guide: Array.isArray(sub.decision_guide) ? sub.decision_guide : [],
       key_figures: Array.isArray(sub.key_figures) ? sub.key_figures : [],
@@ -561,6 +565,12 @@ export async function getUnifiedServiceData(
     overview_content: parentService.long_description || parentService.short_description || '',
     highlight_cards: Array.isArray((parentService as any).highlight_cards)
       ? (parentService as any).highlight_cards
+      : [],
+    what_we_do: Array.isArray((parentService as any).what_we_do)
+      ? (parentService as any).what_we_do
+      : [],
+    who_needs_it: Array.isArray((parentService as any).who_needs_it)
+      ? (parentService as any).who_needs_it
       : [],
     sub_services: subServicesList,
     decision_guide: Array.isArray((parentService as any).decision_guide)

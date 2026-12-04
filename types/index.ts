@@ -29,6 +29,8 @@ export interface SubService {
   hero_subtitle?: string;
   overview_content?: string;
   highlight_cards?: HighlightCard[];
+  what_we_do?: string[];
+  who_needs_it?: string[];
   decision_guide?: DecisionItem[];
   key_figures?: KeyFigure[];
   due_dates?: DueDateItem[];
@@ -46,6 +48,8 @@ export interface RichServiceContent {
   hero_subtitle?: string;
   overview_content?: string;
   highlight_cards?: HighlightCard[];
+  what_we_do?: string[];
+  who_needs_it?: string[];
   decision_guide?: DecisionItem[];
   key_figures?: KeyFigure[];
   due_dates?: DueDateItem[];
@@ -116,6 +120,8 @@ export interface SubServiceEntity {
   hero_subtitle?: string;
   image_url?: string;
   highlight_cards?: HighlightCard[];
+  what_we_do?: string[];
+  who_needs_it?: string[];
   decision_guide?: DecisionItem[];
   key_figures?: KeyFigure[];
   due_dates?: DueDateItem[];
@@ -147,6 +153,8 @@ export interface UnifiedServiceDetailData {
   short_description?: string;
   overview_content?: string;
   highlight_cards?: HighlightCard[];
+  what_we_do?: string[];
+  who_needs_it?: string[];
   sub_services?: Array<{
     id: string;
     title: string;
