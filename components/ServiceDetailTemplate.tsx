@@ -55,51 +55,61 @@ export function ServiceDetailTemplate({ data, settings }: ServiceDetailTemplateP
     `Hello H&S Auditors, I would like to consult about ${data.title}.`
   )}`;
 
-  // Table of Contents sections available on this page
+  // Table of Contents sections available on this page (numbered dynamically)
   const hasOverview = Boolean(data.overview_content?.trim() || data.short_description?.trim());
+  const whatWeDoItems = (data.what_we_do || []).filter((item) => item?.trim());
+  const whoNeedsItItems = (data.who_needs_it || []).filter((item) => item?.trim());
+
   const tocSections = [
-    { id: 'overview', label: '01 Overview', show: hasOverview },
+    { id: 'overview', title: 'Overview', show: hasOverview },
+    { id: 'what-we-do', title: 'What we do', show: whatWeDoItems.length > 0 },
+    { id: 'who-needs-it', title: 'Who needs it', show: whoNeedsItItems.length > 0 },
     {
       id: 'sub-services',
-      label: `02 Our ${data.title} Services`,
+      title: `Our ${data.title} Services`,
       show: Boolean(data.sub_services && data.sub_services.length > 0),
     },
     {
       id: 'decision-guide',
-      label: '03 Which service do you need?',
+      title: 'Which service do you need?',
       show: Boolean(data.decision_guide && data.decision_guide.length > 0),
     },
     {
       id: 'key-figures',
-      label: '04 Key figures & data',
+      title: 'Key figures & data',
       show: Boolean(data.key_figures && data.key_figures.length > 0),
     },
     {
       id: 'due-dates',
-      label: '05 Key due dates',
+      title: 'Key due dates',
       show: Boolean(data.due_dates && data.due_dates.length > 0),
     },
     {
       id: 'how-we-work',
-      label: '06 How we work',
+      title: 'How we work',
       show: Boolean(data.process_steps && data.process_steps.length > 0),
     },
     {
       id: 'faqs',
-      label: '07 Frequently asked questions',
+      title: 'Frequently asked questions',
       show: Boolean(data.faqs && data.faqs.length > 0),
     },
     {
       id: 'latest-updates',
-      label: '08 Latest updates',
+      title: 'Latest updates',
       show: Boolean(data.latest_updates && data.latest_updates.length > 0),
     },
     {
       id: 'key-terms',
-      label: '09 Key terms',
+      title: 'Key terms',
       show: Boolean(data.key_terms && data.key_terms.length > 0),
     },
-  ].filter((s) => s.show);
+  ]
+    .filter((s) => s.show)
+    .map((s, idx) => ({
+      ...s,
+      label: `${String(idx + 1).padStart(2, '0')} ${s.title}`,
+    }));
 
   // Intersection observer to track active section while scrolling
   useEffect(() => {
@@ -286,6 +296,50 @@ export function ServiceDetailTemplate({ data, settings }: ServiceDetailTemplateP
                       <p>{data.short_description}</p>
                     )}
                   </div>
+                </div>
+              </section>
+            )}
+
+            {/* SECTION: WHAT WE DO */}
+            {whatWeDoItems.length > 0 && (
+              <section id="what-we-do" className="scroll-mt-28">
+                <div className="flex items-center gap-2 mb-4">
+                  <span className="w-1.5 h-6 bg-[#2b2d54] rounded-full" />
+                  <h2 className="text-xl sm:text-2xl font-bold text-[#2b2d54] tracking-tight">
+                    What we do
+                  </h2>
+                </div>
+                <div className="bg-white rounded-2xl border border-stone-200/70 shadow-xs divide-y divide-stone-100">
+                  {whatWeDoItems.map((item, idx) => (
+                    <div key={idx} className="px-5 py-3.5 sm:px-6 sm:py-4 flex items-start gap-3">
+                      <CheckCircle2 className="w-4 h-4 text-emerald-600 flex-shrink-0 mt-0.5" />
+                      <span className="text-xs sm:text-[13.5px] text-slate-700 leading-relaxed font-normal">
+                        {item}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              </section>
+            )}
+
+            {/* SECTION: WHO NEEDS IT */}
+            {whoNeedsItItems.length > 0 && (
+              <section id="who-needs-it" className="scroll-mt-28">
+                <div className="flex items-center gap-2 mb-4">
+                  <span className="w-1.5 h-6 bg-[#2b2d54] rounded-full" />
+                  <h2 className="text-xl sm:text-2xl font-bold text-[#2b2d54] tracking-tight">
+                    Who needs it
+                  </h2>
+                </div>
+                <div className="bg-white rounded-2xl border border-stone-200/70 shadow-xs divide-y divide-stone-100">
+                  {whoNeedsItItems.map((item, idx) => (
+                    <div key={idx} className="px-5 py-3.5 sm:px-6 sm:py-4 flex items-start gap-3">
+                      <CheckCircle2 className="w-4 h-4 text-emerald-600 flex-shrink-0 mt-0.5" />
+                      <span className="text-xs sm:text-[13.5px] text-slate-700 leading-relaxed font-normal">
+                        {item}
+                      </span>
+                    </div>
+                  ))}
                 </div>
               </section>
             )}

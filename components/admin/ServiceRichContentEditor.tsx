@@ -16,6 +16,8 @@ import {
   Compass,
   Bell,
   Search,
+  CheckCircle2,
+  Users,
 } from 'lucide-react';
 import {
   RichServiceContent,
@@ -37,6 +39,8 @@ interface ServiceRichContentEditorProps {
 type SectionKey =
   | 'hero'
   | 'highlights'
+  | 'what_we_do'
+  | 'who_needs_it'
   | 'decision'
   | 'figures'
   | 'dates'
@@ -57,6 +61,8 @@ export function ServiceRichContentEditor({
   };
 
   const highlights = value.highlight_cards || [];
+  const whatWeDo = value.what_we_do || [];
+  const whoNeedsIt = value.who_needs_it || [];
   const decisions = value.decision_guide || [];
   const figures = value.key_figures || [];
   const dueDates = value.due_dates || [];
@@ -260,6 +266,106 @@ export function ServiceRichContentEditor({
             >
               <Plus className="w-3.5 h-3.5" />
               <span>Add Highlight Card</span>
+            </button>
+          </div>
+        )}
+      </div>
+
+      {/* 3. WHAT WE DO */}
+      <div className="border border-slate-200 rounded-xl overflow-hidden bg-white">
+        <SectionHeader
+          id="what_we_do"
+          title="What We Do (Checklist)"
+          count={whatWeDo.length}
+          icon={CheckCircle2}
+        />
+        {openSection === 'what_we_do' && (
+          <div className="p-3.5 space-y-2 border-t border-slate-100">
+            {whatWeDo.map((item, idx) => (
+              <div key={idx} className="flex items-center gap-2">
+                <input
+                  type="text"
+                  placeholder="e.g. Choosing the correct ITR form (ITR-1 to ITR-7) and the better tax regime"
+                  value={item}
+                  onChange={(e) => {
+                    const next = [...whatWeDo];
+                    next[idx] = e.target.value;
+                    updateField('what_we_do', next);
+                  }}
+                  className="flex-grow text-xs px-2.5 py-1.5 rounded-lg border border-gray-300 bg-white outline-none"
+                />
+                <button
+                  type="button"
+                  onClick={() =>
+                    updateField(
+                      'what_we_do',
+                      whatWeDo.filter((_, i) => i !== idx)
+                    )
+                  }
+                  className="text-rose-500 hover:text-rose-700 p-1"
+                  title="Remove item"
+                >
+                  <Trash2 className="w-3.5 h-3.5" />
+                </button>
+              </div>
+            ))}
+            <button
+              type="button"
+              onClick={() => updateField('what_we_do', [...whatWeDo, ''])}
+              className="inline-flex items-center gap-1 text-xs font-bold text-[#2b2d54] hover:text-blue-700 pt-1"
+            >
+              <Plus className="w-3.5 h-3.5" />
+              <span>Add What We Do Item</span>
+            </button>
+          </div>
+        )}
+      </div>
+
+      {/* 4. WHO NEEDS IT */}
+      <div className="border border-slate-200 rounded-xl overflow-hidden bg-white">
+        <SectionHeader
+          id="who_needs_it"
+          title="Who Needs It (Eligibility Checklist)"
+          count={whoNeedsIt.length}
+          icon={Users}
+        />
+        {openSection === 'who_needs_it' && (
+          <div className="p-3.5 space-y-2 border-t border-slate-100">
+            {whoNeedsIt.map((item, idx) => (
+              <div key={idx} className="flex items-center gap-2">
+                <input
+                  type="text"
+                  placeholder="e.g. Mandatory if gross total income exceeds the basic exemption limit"
+                  value={item}
+                  onChange={(e) => {
+                    const next = [...whoNeedsIt];
+                    next[idx] = e.target.value;
+                    updateField('who_needs_it', next);
+                  }}
+                  className="flex-grow text-xs px-2.5 py-1.5 rounded-lg border border-gray-300 bg-white outline-none"
+                />
+                <button
+                  type="button"
+                  onClick={() =>
+                    updateField(
+                      'who_needs_it',
+                      whoNeedsIt.filter((_, i) => i !== idx)
+                    )
+                  }
+                  className="text-rose-500 hover:text-rose-700 p-1"
+                  title="Remove item"
+                >
+                  <Trash2 className="w-3.5 h-3.5" />
+                </button>
+              </div>
+            ))}
+            <button
+              type="button"
+              onClick={() => updateField('who_needs_it', [...whoNeedsIt, ''])}
+              className="inline-flex items-center gap-1 text-xs font-bold text-[#2b2d54] hover:text-blue-700 pt-1"
+            >
+              <Plus className="w-3.5 h-3.5" />
+              <span>Add Who Needs It Item</span>
             </button>
           </div>
         )}
