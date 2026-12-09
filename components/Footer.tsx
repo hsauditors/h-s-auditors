@@ -217,6 +217,33 @@ export function Footer({ settings }: FooterProps) {
           </div>
         </div>
 
+        {/* Member Firm Affiliation Band */}
+        <div className="border-y border-white/10 py-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+          <div className="flex items-center gap-3.5">
+            <div className="flex-shrink-0 bg-white rounded-lg px-2.5 py-1.5 shadow-xs flex items-center justify-center">
+              <Image
+                src="/images/ca-india-logo.jpg"
+                alt="CA India Logo"
+                width={64}
+                height={45}
+                className="h-8 w-auto object-contain"
+              />
+            </div>
+            <div>
+              <div className="text-[10px] font-semibold uppercase tracking-[0.2em] text-[#fcdd5e]">
+                Member Firm
+              </div>
+              <div className="text-sm sm:text-[15px] font-semibold text-white tracking-tight leading-snug">
+                Srikanth &amp; Haseeb Chartered Accountants
+              </div>
+            </div>
+          </div>
+
+          <p className="text-[11px] sm:text-xs text-slate-300/80 sm:text-right max-w-md leading-relaxed">
+            ICAI-registered Chartered Accountancy practice for statutory audit, attestation &amp; assurance services.
+          </p>
+        </div>
+
         {/* Bottom Bar */}
         <div className="pt-6 flex flex-col sm:flex-row items-center justify-between text-[11px] sm:text-xs text-slate-400 gap-3">
           <div>

@@ -16,6 +16,7 @@ import { syncHomepageImages } from '@/lib/syncImages';
 import { Navbar } from '@/components/Navbar';
 import { HeroSection } from '@/components/HeroSection';
 import { StatsBar } from '@/components/StatsBar';
+import { MemberFirmStrip } from '@/components/MemberFirmStrip';
 import { ServicesSection } from '@/components/ServicesSection';
 import { ComplianceSection } from '@/components/ComplianceSection';
 import { WhyChooseSection } from '@/components/WhyChooseSection';
@@ -71,6 +72,9 @@ export default async function HomePage() {
 
         {/* 3. Value Proposition / Trust Features Strip */}
         <StatsBar stats={stats} />
+
+        {/* 3b. Member Firm Credential Strip */}
+        <MemberFirmStrip />
 
         {/* 4. Core Services */}
         <ServicesSection services={services} />
